@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>একসাথে দেখো — RibhLife Watch Together</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230b3d2e'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%23d4a017'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --green:#0b3d2e; --green2:#0e5c44; --gold:#d4a017; --cream:#f7f2e3;
+    --ink:#14201b; --muted:#5b6b63; --card:#ffffff; --line:#e3ddc9; --bad:#b3261e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+    background:linear-gradient(160deg,var(--green),#072a20);color:var(--ink);min-height:100dvh}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+  header{text-align:center;color:var(--cream);padding:14px 0 6px}
+  header .brand{letter-spacing:.35em;font-size:12px;color:var(--gold);font-weight:700}
+  header h1{margin:6px 0 4px;font-size:30px}
+  header p{margin:0;color:#cfe3d8;font-size:14px}
+  .card{background:var(--card);border-radius:18px;padding:20px;margin-top:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .card h2{margin:0 0 6px;font-size:20px;color:var(--green)}
+  .card p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55}
+  button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:15px 18px;
+    font-size:17px;font-weight:700;width:100%}
+  .primary{background:var(--green2);color:#fff}
+  .primary:active{background:var(--green)}
+  .gold{background:var(--gold);color:#241a00}
+  .ghost{background:transparent;color:var(--green);border:2px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  input[type=text]{font:inherit;width:100%;padding:15px;border:2px solid var(--line);
+    border-radius:14px;font-size:22px;text-align:center;letter-spacing:.35em;text-transform:uppercase;
+    font-weight:800;color:var(--green);background:#fffdf4}
+  video{width:100%;border-radius:14px;background:#000;display:block;max-height:52dvh}
+  .code{font-size:44px;font-weight:900;letter-spacing:.28em;text-align:center;color:var(--green);
+    background:var(--cream);border:2px dashed var(--gold);border-radius:16px;padding:14px 6px 14px 18px;margin:12px 0}
+  .status{text-align:center;font-size:15px;color:var(--muted);margin:12px 0 0;line-height:1.6}
+  .status b{color:var(--green)}
+  .warn{color:var(--bad);font-weight:700}
+  .hidden{display:none!important}
+  .badge{display:inline-block;background:var(--green);color:#fff;border-radius:999px;
+    padding:4px 14px;font-size:14px;font-weight:700}
+  .badge.paused{background:var(--bad)}
+  .title{text-align:center;font-weight:700;color:var(--green);margin:10px 0 0;word-break:break-word}
+  .small{font-size:13px;color:var(--muted);line-height:1.6}
+  ul.small{padding-left:20px;margin:8px 0 0}
+  .mt{margin-top:12px}
+  footer{text-align:center;color:#9db8ab;font-size:12px;margin-top:22px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">RIBHLIFE</div>
+    <h1>একসাথে দেখো</h1>
+    <p>এক ফোনের ভিডিও, একই Wi-Fi-তে সব ডিভাইসে একসাথে</p>
+  </header>
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="card">
+      <h2>আমি হোস্ট — আমার ফোনে ভিডিও আছে</h2>
+      <p>ফোন থেকে ভিডিও বেছে রুম বানাও। বাকিরা কোড বা লিংক দিয়ে ঢুকে তোমার ফোন থেকেই সরাসরি দেখবে। প্লে, পজ, আগেপিছে — সব তোমার হাতে।</p>
+      <button class="primary" id="goHost">ভিডিও বেছে রুম বানাই</button>
+    </div>
+    <div class="card">
+      <h2>আমি দেখবো — কোড আছে</h2>
+      <p>হোস্টের দেওয়া ৬ অক্ষরের কোডটা বসাও। একই Wi-Fi-তে থাকতে হবে।</p>
+      <input type="text" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+      <button class="gold mt" id="goViewer">দেখা শুরু করি</button>
+      <p class="status warn hidden" id="joinError"></p>
+    </div>
+    <div class="card">
+      <h2>কীভাবে কাজ করে?</h2>
+      <ul class="small">
+        <li>ভিডিও হোস্টের ফোনেই থাকে — সার্ভারে আপলোড হয় না। ফোন থেকে সরাসরি অন্য ডিভাইসে যায়।</li>
+        <li>সব ডিভাইস একই Wi-Fi-তে থাকলে সবচেয়ে ভালো চলবে, দেরি এক সেকেন্ডেরও কম।</li>
+        <li>হোস্টকে পেজটা খোলা রেখে ভিডিও চালু রাখতে হবে। হোস্ট পেজ বন্ধ করলে সবার বন্ধ।</li>
+        <li>দর্শক যত বেশি, হোস্ট ফোন আর Wi-Fi-এর ওপর চাপ তত বেশি। কয়েকটা ডিভাইস ঠিকঠাক চলবে।</li>
+        <li>হোস্ট হতে Android ফোনে Chrome বা কম্পিউটারে Chrome/Edge/Firefox লাগবে। iPhone থেকে হোস্ট হওয়া যাবে না, তবে দেখা যাবে।</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HOST -->
+  <section id="host" class="hidden">
+    <div class="card">
+      <h2>হোস্ট রুম</h2>
+      <p id="hostHint">আগে ফোন থেকে ভিডিও বাছো, তারপর রুম বানাও।</p>
+      <input type="file" id="fileInput" accept="video/*" class="hidden">
+      <button class="ghost" id="pickBtn">ভিডিও বাছো</button>
+      <div id="hostStage" class="hidden">
+        <video id="hostVideo" controls playsinline class="mt"></video>
+        <p class="title" id="hostTitle"></p>
+        <button class="primary mt" id="createBtn">রুম বানাও</button>
+      </div>
+      <div id="roomBox" class="hidden">
+        <p class="status">এই কোডটা সবাইকে দাও:</p>
+        <div class="code" id="roomCode">------</div>
+        <div class="row">
+          <button class="gold" id="copyLinkBtn">লিংক কপি করো</button>
+          <button class="ghost" id="copyCodeBtn">কোড কপি করো</button>
+        </div>
+        <p class="status" id="hostStatus">রুম তৈরি। এবার ভিডিওটা <b>প্লে</b> করো — যারা ঢুকবে তারা সরাসরি দেখতে পাবে।</p>
+        <p class="status"><span class="badge" id="viewerBadge">দর্শক: ০ জন</span></p>
+      </div>
+      <p class="status warn hidden" id="hostError"></p>
+      <button class="ghost mt" id="hostBack">ফিরে যাই</button>
+    </div>
+  </section>
+
+  <!-- VIEWER -->
+  <section id="viewer" class="hidden">
+    <div class="card">
+      <h2>একসাথে দেখছো</h2>
+      <video id="viewerVideo" autoplay playsinline muted></video>
+      <p class="title" id="viewerTitle"></p>
+      <p class="status" id="viewerStatus">হোস্টের সাথে যোগ হচ্ছে…</p>
+      <p class="status"><span class="badge paused hidden" id="pausedBadge">হোস্ট পজ দিয়েছে</span></p>
+      <div class="row mt">
+        <button class="gold" id="unmuteBtn">শব্দ চালু করো</button>
+        <button class="primary" id="fsBtn">ফুলস্ক্রিন</button>
+      </div>
+      <button class="ghost mt" id="viewerBack">বের হয়ে যাই</button>
+    </div>
+  </section>
+
+  <footer>ভিডিও সার্ভারে যায় না — হোস্ট ফোন থেকে সরাসরি তোমার ডিভাইসে আসে।<br>RibhLife — Profit in Every Step</footer>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+function show(id) {
+  for (const s of ['home', 'host', 'viewer']) $(s).classList.toggle('hidden', s !== id);
+  window.scrollTo(0, 0);
+}
+function wsUrl() {
+  return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+}
+function connectWs(onMsg, onClose) {
+  const ws = new WebSocket(wsUrl());
+  ws.onmessage = (e) => { try { onMsg(JSON.parse(e.data)); } catch {} };
+  ws.onclose = () => { if (onClose) onClose(); };
+  return ws;
+}
+const send = (ws, obj) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+
+// ICE candidates can arrive before the remote description is set — queue them.
+async function setRemote(pc, sdp) {
+  await pc.setRemoteDescription(sdp);
+  const queued = pc._pendingCandidates || [];
+  pc._pendingCandidates = [];
+  for (const c of queued) pc.addIceCandidate(c).catch(() => {});
+}
+function addCandidate(pc, candidate) {
+  if (pc.remoteDescription) pc.addIceCandidate(candidate).catch(() => {});
+  else (pc._pendingCandidates = pc._pendingCandidates || []).push(candidate);
+}
+
+/* ---------------- HOST ---------------- */
+const host = { ws: null, code: null, peers: new Map(), stream: null, fileName: '' };
+const hostVideo = $('hostVideo');
+
+$('goHost').onclick = () => show('host');
+$('hostBack').onclick = () => { teardownHost(); show('home'); };
+$('pickBtn').onclick = () => $('fileInput').click();
+$('fileInput').onchange = () => {
+  const file = $('fileInput').files[0];
+  if (!file) return;
+  host.fileName = file.name.replace(/\.[^.]+$/, '');
+  if (hostVideo.src) URL.revokeObjectURL(hostVideo.src);
+  hostVideo.src = URL.createObjectURL(file);
+  $('hostTitle').textContent = host.fileName;
+  $('hostStage').classList.remove('hidden');
+  $('hostHint').textContent = 'ভিডিও ঠিক আছে? এবার রুম বানাও, তারপর প্লে করো।';
+  if (host.code) { refreshHostStream(); pushState(); }
+};
+
+function captureHostStream() {
+  const fn = hostVideo.captureStream || hostVideo.mozCaptureStream;
+  if (!fn) return null;
+  return fn.call(hostVideo);
+}
+function refreshHostStream() {
+  const stream = captureHostStream();
+  if (!stream) return;
+  host.stream = stream;
+  for (const pc of host.peers.values()) {
+    for (const sender of pc.getSenders()) {
+      const track = stream.getTracks().find((t) => t.kind === sender.track.kind);
+      if (track) sender.replaceTrack(track).catch(() => {});
+    }
+  }
+}
+
+$('createBtn').onclick = () => {
+  $('hostError').classList.add('hidden');
+  if (!captureHostStream()) {
+    const e = $('hostError');
+    e.textContent = 'এই ব্রাউজার থেকে হোস্ট হওয়া যাবে না। Android ফোনে Chrome, অথবা কম্পিউটারে Chrome/Edge/Firefox ব্যবহার করো। (iPhone থেকে শুধু দেখা যায়।)';
+    e.classList.remove('hidden');
+    return;
+  }
+  $('createBtn').disabled = true;
+  host.ws = connectWs(onHostMsg, () => {
+    if (host.code) $('hostStatus').innerHTML = '<span class="warn">সার্ভারের সাথে যোগ ছিন্ন হয়েছে। পেজটা রিফ্রেশ করে আবার রুম বানাও।</span>';
+  });
+  host.ws.onopen = () => send(host.ws, { type: 'create' });
+};
+
+async function addViewerPeer(viewerId) {
+  if (!host.stream) refreshHostStream();
+  const pc = new RTCPeerConnection(ICE);
+  host.peers.set(viewerId, pc);
+  if (host.stream) for (const track of host.stream.getTracks()) pc.addTrack(track, host.stream);
+  pc.onicecandidate = (e) => {
+    if (e.candidate) send(host.ws, { type: 'signal', to: viewerId, data: { candidate: e.candidate } });
+  };
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  send(host.ws, { type: 'signal', to: viewerId, data: { sdp: pc.localDescription } });
+}
+
+function onHostMsg(msg) {
+  if (msg.type === 'created') {
+    host.code = msg.code;
+    $('roomCode').textContent = msg.code;
+    $('roomBox').classList.remove('hidden');
+    $('createBtn').classList.add('hidden');
+    pushState();
+  } else if (msg.type === 'viewer-joined') {
+    $('viewerBadge').textContent = 'দর্শক: ' + bn(msg.count) + ' জন';
+    addViewerPeer(msg.viewerId).catch(() => {});
+    pushState();
+  } else if (msg.type === 'viewer-left') {
+    $('viewerBadge').textContent = 'দর্শক: ' + bn(msg.count) + ' জন';
+    const pc = host.peers.get(msg.viewerId);
+    if (pc) { pc.close(); host.peers.delete(msg.viewerId); }
+  } else if (msg.type === 'signal') {
+    const pc = host.peers.get(msg.from);
+    if (!pc || !msg.data) return;
+    if (msg.data.sdp) setRemote(pc, msg.data.sdp).catch(() => {});
+    else if (msg.data.candidate) addCandidate(pc, msg.data.candidate);
+  }
+}
+
+function pushState() {
+  send(host.ws, {
+    type: 'state',
+    playing: !hostVideo.paused && !hostVideo.ended,
+    time: hostVideo.currentTime || 0,
+    duration: hostVideo.duration || 0,
+    title: host.fileName,
+  });
+}
+for (const ev of ['play', 'pause', 'seeked', 'ended', 'loadedmetadata']) {
+  hostVideo.addEventListener(ev, () => { if (host.code) pushState(); });
+}
+hostVideo.addEventListener('play', () => { if (host.code && !host.stream) refreshHostStream(); });
+
+function roomLink() { return location.origin + '/?room=' + host.code; }
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = 'কপি হয়েছে ✓';
+  setTimeout(() => { btn.textContent = old; }, 1600);
+}
+$('copyLinkBtn').onclick = (e) => copyText(roomLink(), e.currentTarget);
+$('copyCodeBtn').onclick = (e) => copyText(host.code, e.currentTarget);
+
+function teardownHost() {
+  for (const pc of host.peers.values()) pc.close();
+  host.peers.clear();
+  if (host.ws) { host.ws.onclose = null; host.ws.close(); host.ws = null; }
+  host.code = null; host.stream = null;
+  hostVideo.pause();
+  $('roomBox').classList.add('hidden');
+  $('createBtn').classList.remove('hidden');
+  $('createBtn').disabled = false;
+}
+
+/* ---------------- VIEWER ---------------- */
+const viewer = { ws: null, pc: null, code: null };
+const viewerVideo = $('viewerVideo');
+
+function startViewer(code) {
+  code = (code || '').trim().toUpperCase();
+  if (code.length !== 6) {
+    const e = $('joinError');
+    e.textContent = 'কোডটা ৬ অক্ষরের হবে। হোস্টের কাছ থেকে ঠিক কোডটা নাও।';
+    e.classList.remove('hidden');
+    return;
+  }
+  $('joinError').classList.add('hidden');
+  show('viewer');
+  $('viewerStatus').textContent = 'রুমে ঢুকছি…';
+  viewer.code = code;
+  viewer.ws = connectWs(onViewerMsg, () => {
+    $('viewerStatus').innerHTML = '<span class="warn">যোগ ছিন্ন হয়েছে। আবার ঢোকার চেষ্টা করো।</span>';
+  });
+  viewer.ws.onopen = () => send(viewer.ws, { type: 'join', code });
+}
+$('goViewer').onclick = () => startViewer($('joinCode').value);
+$('joinCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') startViewer($('joinCode').value); });
+$('viewerBack').onclick = () => { teardownViewer(); show('home'); };
+
+function onViewerMsg(msg) {
+  if (msg.type === 'join-error') {
+    teardownViewer(); show('home');
+    const e = $('joinError');
+    e.textContent = 'এই কোডে কোনো রুম নেই। হোস্ট রুম বানিয়েছে তো? কোডটা মিলিয়ে আবার দাও।';
+    e.classList.remove('hidden');
+  } else if (msg.type === 'joined') {
+    $('viewerStatus').textContent = 'হোস্টের ভিডিও আসছে… হোস্ট প্লে না করলে স্ক্রিন কালো থাকবে।';
+    if (msg.state) applyState(msg.state);
+  } else if (msg.type === 'signal' && msg.data) {
+    handleViewerSignal(msg.data).catch(() => {});
+  } else if (msg.type === 'state') {
+    applyState(msg.state);
+  } else if (msg.type === 'host-left') {
+    $('viewerStatus').innerHTML = '<span class="warn">হোস্ট বের হয়ে গেছে, ভিডিও বন্ধ।</span>';
+    $('pausedBadge').classList.add('hidden');
+  }
+}
+
+async function handleViewerSignal(data) {
+  if (data.sdp) {
+    if (viewer.pc) viewer.pc.close();
+    const pc = new RTCPeerConnection(ICE);
+    viewer.pc = pc;
+    pc.ontrack = (e) => {
+      viewerVideo.srcObject = e.streams[0];
+      viewerVideo.play().catch(() => {});
+      $('viewerStatus').textContent = 'চলছে — হোস্টের সাথে একই টাইমে।';
+    };
+    pc.onicecandidate = (e) => {
+      if (e.candidate) send(viewer.ws, { type: 'signal', data: { candidate: e.candidate } });
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+        $('viewerStatus').innerHTML = '<span class="warn">ভিডিওর যোগ ছিন্ন হয়েছে। একই Wi-Fi-তে আছো তো? বের হয়ে আবার ঢোকো।</span>';
+      }
+    };
+    await setRemote(pc, data.sdp);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    send(viewer.ws, { type: 'signal', data: { sdp: pc.localDescription } });
+  } else if (data.candidate && viewer.pc) {
+    addCandidate(viewer.pc, data.candidate);
+  }
+}
+
+function applyState(state) {
+  if (!state) return;
+  if (state.title) $('viewerTitle').textContent = state.title;
+  $('pausedBadge').classList.toggle('hidden', !!state.playing);
+}
+
+$('unmuteBtn').onclick = () => {
+  viewerVideo.muted = false;
+  viewerVideo.play().catch(() => {});
+  $('unmuteBtn').textContent = 'শব্দ চলছে ✓';
+  $('unmuteBtn').disabled = true;
+};
+$('fsBtn').onclick = () => {
+  const el = viewerVideo;
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitEnterFullscreen) el.webkitEnterFullscreen();
+};
+
+function teardownViewer() {
+  if (viewer.pc) { viewer.pc.close(); viewer.pc = null; }
+  if (viewer.ws) { viewer.ws.onclose = null; viewer.ws.close(); viewer.ws = null; }
+  viewerVideo.srcObject = null;
+  $('unmuteBtn').disabled = false;
+  $('unmuteBtn').textContent = 'শব্দ চালু করো';
+}
+
+/* Deep link: /?room=CODE */
+const roomParam = new URLSearchParams(location.search).get('room');
+if (roomParam) { $('joinCode').value = roomParam.toUpperCase(); startViewer(roomParam); }
+</script>
+</body>
+</html>
